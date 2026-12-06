@@ -5,6 +5,10 @@ public class HealthScript : MonoBehaviour
     public int maxHealth = 100;
     private int currentHealth;
     private bool isDead;
+    
+    public GameUIManager uiManager;
+    private string playerTag = "Player";
+    private string enemyTag = "Enemy";
 
     private void Awake()
     {
@@ -34,7 +38,7 @@ public class HealthScript : MonoBehaviour
         return isDead;
     }
 
-    // Calculates the object's health and death state according to the taken damage.
+    // Updates health, death state, and end-game UI when health reaches zero.
     public void TakeDamage(int damageAmount)
     {
         if (isDead)
@@ -59,6 +63,18 @@ public class HealthScript : MonoBehaviour
         if (currentHealth == 0)
         {
             isDead = true;
+
+            if (uiManager != null)
+            {
+                if (gameObject.CompareTag(playerTag))
+                {
+                    uiManager.ShowYouLose();
+                }
+                else if (gameObject.CompareTag(enemyTag))
+                {
+                    uiManager.ShowYouWon();
+                }
+            }
         }
     }
 }
