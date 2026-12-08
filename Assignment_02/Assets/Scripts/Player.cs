@@ -56,7 +56,11 @@ public class Player : MonoBehaviour
         animator.SetBool(IsWalking, movement.sqrMagnitude > 0);
 
         if (!UtilityFunctions.IsAnimationFinished(animator, Punchstate))
+        {
+            // stand while throwing a punch
+            movement = Vector2.zero;
             return;
+        }
         else
             animator.SetBool(IsPunching, false);
 
@@ -68,7 +72,7 @@ public class Player : MonoBehaviour
         
       if (movement.x < 0)
           transform.localScale = new Vector3(-OriginalScaleX, transform.localScale.y, transform.localScale.z);
-      else
+      else if (movement.x > 0)
           transform.localScale = new Vector3(OriginalScaleX, transform.localScale.y, transform.localScale.z);
       
     }
