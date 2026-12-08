@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class EnemyController : MonoBehaviour
@@ -6,7 +7,11 @@ public class EnemyController : MonoBehaviour
     
     public float moveSpeed = 2.0f;
     public Rigidbody2D player;
-
+    public float attackCooldown = 2.0f;
+    
+    private Animator animator;
+    private Coroutine attackRoutine;
+    private static string AttackTrigger = "Attack";
     private Rigidbody2D rb;
     private bool playerInRange;
     private float originalScaleX;
@@ -47,6 +52,17 @@ public class EnemyController : MonoBehaviour
         {
             Debug.Log(gameObject.name + " movement speed is non positive");
         }
+        
+        animator = GetComponent<Animator>();
+        if (!animator)
+        {
+            Debug.LogError("null animator");
+        }
+
+        if (attackCooldown < 0.0f)
+        {
+            Debug.LogError("negative cooldown");
+        }
     }
 
     private void FixedUpdate()
@@ -60,6 +76,41 @@ public class EnemyController : MonoBehaviour
     public void SetPlayerInRange(bool value)
     {
         playerInRange = value;
+        if (playerInRange)
+        {
+            StartAttacking();
+        }
+        else
+        {
+            StopAttacking();
+        }
+    }
+
+    private void StartAttacking()
+    {
+        if (attackRoutine == null)
+        {
+            attackRoutine = StartCoroutine(AttackLoop());
+        }
+    }
+
+    private void StopAttacking()
+    {
+        if (attackRoutine != null)
+        {
+            StopCoroutine(attackRoutine);
+            attackRoutine = null;
+        }
+    }
+
+    private IEnumerator AttackLoop()
+    {
+        while (true)
+        {
+            // wait for the cooldown to punch again
+            animator.SetTrigger(AttackTrigger);
+            yield return new WaitForSeconds(attackCooldown);
+        }
     }
 
     private bool CanMove()
