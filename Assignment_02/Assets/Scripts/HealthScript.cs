@@ -40,7 +40,7 @@ public class HealthScript : MonoBehaviour
         return isDead;
     }
 
-    // Updates health, death state, and end-game UI when health reaches zero.
+    // Updates health, death state, and end game UI when health reaches zero.
     public void TakeDamage(int damageAmount)
     {
         if (isDead)

@@ -106,7 +106,7 @@ public class Player : MonoBehaviour
             hasDealtDamageThisPunch = false;
         }
         
-        // face the walking direction; standing still keeps the last direction
+        // face the walking direction, standing still keeps the last direction
         if (movement.x < 0)
             transform.localScale = new Vector3(-OriginalScaleX, transform.localScale.y, transform.localScale.z);
         else if (movement.x > 0)
