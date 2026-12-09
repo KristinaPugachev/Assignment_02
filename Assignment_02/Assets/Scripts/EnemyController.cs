@@ -9,9 +9,17 @@ public class EnemyController : MonoBehaviour
     public Rigidbody2D player;
     public float attackCooldown = 2.0f;
     
+    private static string HurtTrigger = "Hurt";
+    private static string DieTrigger = "Die";
+    private static string HurtStateName = "EnemyHurt";
+    private static string AttackTrigger = "Attack";
+
+    private HealthScript health;
+    private int lastKnownHealth;
+    private bool isHurt;
+    private bool isDead;
     private Animator animator;
     private Coroutine attackRoutine;
-    private static string AttackTrigger = "Attack";
     private Rigidbody2D rb;
     private bool playerInRange;
     private float originalScaleX;
@@ -63,6 +71,81 @@ public class EnemyController : MonoBehaviour
         {
             Debug.LogError("negative cooldown");
         }
+
+        health = GetComponent<HealthScript>();
+        if (!health)
+        {
+            Debug.LogError("null health script");
+        }
+    }
+
+    private void Start()
+    {
+        if (health)
+        {
+            lastKnownHealth = health.GetCurrentHealth();
+        }
+    }
+
+    private void Update()
+    {
+        RecoverFromHurt();
+        DetectHealthChanges();
+    }
+
+    private void RecoverFromHurt()
+    {
+        if (!isHurt)
+        {
+            return;
+        }
+        
+        // wait for the hurt animation to finish to keep attacking
+        if (UtilityFunctions.IsAnimationFinished(animator, HurtStateName)) 
+        {
+            isHurt = false;
+            if (playerInRange)
+            {
+                StartAttacking();
+            }
+        }
+    }
+
+    private void DetectHealthChanges()
+    {
+        if (!health || isDead)
+        {
+            return;
+        }
+
+        if (health.IsDead())
+        {
+            // so if the last blow is a killing blow, play death animation instead of hurt animation
+            Die();
+            return;
+        }
+        
+        int currentHealth = health.GetCurrentHealth();
+        if (currentHealth < lastKnownHealth)
+        {
+            lastKnownHealth = currentHealth;
+            GetHurt();
+        }
+    }
+
+    private void GetHurt()
+    {
+        // we're making it so that hurt state cancels current attack (an interrupt of sorts)
+        isHurt = true;
+        StopAttacking();
+        animator.SetTrigger(HurtTrigger);
+    }
+
+    private void Die()
+    {
+        isDead = true;
+        StopAttacking();
+        animator.SetTrigger(DieTrigger);
     }
 
     private void FixedUpdate()
@@ -88,6 +171,11 @@ public class EnemyController : MonoBehaviour
 
     private void StartAttacking()
     {
+        if (isHurt || isDead)
+        {
+            return;
+        }
+        
         if (attackRoutine == null)
         {
             attackRoutine = StartCoroutine(AttackLoop());
@@ -117,7 +205,7 @@ public class EnemyController : MonoBehaviour
     {
         // if we can find the player, and he's still not in punching range, we keep moving towards it, otherwise we're
         // either can't find the player or already in punching range so no need to move
-        return player && !playerInRange;
+        return player && !playerInRange && !isHurt && !isDead;
     }
 
     private void MoveTowardPlayer()
