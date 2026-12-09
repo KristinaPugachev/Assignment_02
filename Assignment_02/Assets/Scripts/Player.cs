@@ -20,12 +20,24 @@ public class Player : MonoBehaviour
     public int punchDamage = 50;
     private HealthScript healthScript;
     private bool hasDealtDamageThisPunch = false;
+
+    public float minWalkY;
+    public float maxWalkY;
     
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    // caches the components the player needs and checks the Inspector values
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        if (rb == null)
+        {
+            Debug.LogError(gameObject.name + ": Rigidbody2D is missing on Player.");
+        }
+
         animator = GetComponent<Animator>();
+        if (animator == null)
+        {
+            Debug.LogError(gameObject.name + ": Animator is missing on Player.");
+        }
         
         healthScript = GetComponent<HealthScript>();
         if (healthScript == null)
@@ -34,12 +46,36 @@ public class Player : MonoBehaviour
         }
 
         OriginalScaleX = transform.localScale.x;
+        ValidateSettings();
     }
 
-    // Update is called once per frame
+    // reports Inspector values that are out of range
+    private void ValidateSettings()
+    {
+        if (speed <= 0)
+        {
+            Debug.LogError(gameObject.name + ": speed must be positive.");
+        }
+        if (punchDamage <= 0)
+        {
+            Debug.LogError(gameObject.name + ": punchDamage must be positive.");
+        }
+        if (minWalkY > maxWalkY)
+        {
+            Debug.LogError(gameObject.name + ": minWalkY must not be greater than maxWalkY.");
+        }
+    }
+
+    // reads input every frame: movement, punching and facing direction
     void Update()
     {
         movement = Vector2.zero;
+        
+        // a dead player can't walk or punch
+        if (healthScript && healthScript.IsDead())
+        {
+            return;
+        }
 
         var dValue = Keyboard.current.dKey.value;
         var aValue = Keyboard.current.aKey.value;
@@ -70,18 +106,36 @@ public class Player : MonoBehaviour
             hasDealtDamageThisPunch = false;
         }
         
-      if (movement.x < 0)
-          transform.localScale = new Vector3(-OriginalScaleX, transform.localScale.y, transform.localScale.z);
-      else if (movement.x > 0)
-          transform.localScale = new Vector3(OriginalScaleX, transform.localScale.y, transform.localScale.z);
-      
+        // face the walking direction; standing still keeps the last direction
+        if (movement.x < 0)
+            transform.localScale = new Vector3(-OriginalScaleX, transform.localScale.y, transform.localScale.z);
+        else if (movement.x > 0)
+            transform.localScale = new Vector3(OriginalScaleX, transform.localScale.y, transform.localScale.z);
     }
 
+    // moves the player through the physics system, kept on the floor
     private void FixedUpdate()
     {
-        rb.MovePosition(rb.position + Time.fixedDeltaTime * speed * movement);
+        Vector2 target = rb.position + Time.fixedDeltaTime * speed * movement;
+        target.y = KeepOnFloor(target.y);
+        rb.MovePosition(target);
     }
 
+    // keeps the player between the bottom of the screen and the base of the wall
+    private float KeepOnFloor(float y)
+    {
+        if (y < minWalkY)
+        {
+            return minWalkY;
+        }
+        if (y > maxWalkY)
+        {
+            return maxWalkY;
+        }
+        return y;
+    }
+
+    // called by PunchHitbox: damages the enemy once per punch
     public void TryHitEnemy(Collider2D other)
     {
         if (other.CompareTag(EnemyTag) && animator.GetBool(IsPunching) && !hasDealtDamageThisPunch)

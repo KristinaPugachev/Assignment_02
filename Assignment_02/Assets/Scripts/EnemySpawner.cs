@@ -33,6 +33,11 @@ public class EnemySpawner : MonoBehaviour
     private void SpawnRandomEnemy()
     {
         GameObject prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
+        if (prefab == null)
+        {
+            Debug.LogError(gameObject.name + ": an entry in enemyPrefabs is empty");
+            return;
+        }
         GameObject enemy = Instantiate(prefab, spawnPoint.position, Quaternion.identity);
         ConnectToUI(enemy);
     }
