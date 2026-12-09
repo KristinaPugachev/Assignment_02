@@ -2,7 +2,9 @@ using UnityEngine;
 
 public class HealthScript : MonoBehaviour
 {
-    public int maxHealth = 100;
+    private static int DefaultMaxHealth = 100;
+
+    public int maxHealth = DefaultMaxHealth;
     private int currentHealth;
     private bool isDead;
     
@@ -14,15 +16,15 @@ public class HealthScript : MonoBehaviour
     {
         if (maxHealth <= 0)
         {
-            Debug.Log(gameObject.name + ": maxHealth was <= 0. Resetting to 100.");
-            maxHealth = 100;
+            Debug.Log(gameObject.name + ": maxHealth was <= 0. Resetting to " + DefaultMaxHealth + ".");
+            maxHealth = DefaultMaxHealth;
         }
 
         currentHealth = maxHealth;
         isDead = false;
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    // logs the starting health once the game begins
     void Start()
     {
         Debug.Log(gameObject.name + " current health: " + currentHealth);
