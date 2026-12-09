@@ -27,6 +27,7 @@ public class EnemyController : MonoBehaviour
     private Rigidbody2D rb;
     private bool playerInRange;
     private float originalScaleX;
+    private HealthScript playerHealth;
 
     private void Awake()
     {
@@ -97,6 +98,11 @@ public class EnemyController : MonoBehaviour
         {
             Debug.LogError("negative blinkDuration");
         }
+
+        if (player)
+        {
+            playerHealth = player.GetComponent<HealthScript>();
+        }
     }
 
     private void Start()
@@ -109,8 +115,17 @@ public class EnemyController : MonoBehaviour
 
     private void Update()
     {
+        if (IsPlayerDead())
+        {
+            StopAttacking();
+        }
         RecoverFromHurt();
         DetectHealthChanges();
+    }
+    
+    private bool IsPlayerDead()
+    { 
+        return playerHealth != null && playerHealth.IsDead();
     }
 
     private void RecoverFromHurt()
@@ -218,7 +233,7 @@ public class EnemyController : MonoBehaviour
 
     private void StartAttacking()
     {
-        if (isHurt || isDead)
+        if (isHurt || isDead || IsPlayerDead())
         {
             return;
         }
@@ -252,7 +267,7 @@ public class EnemyController : MonoBehaviour
     {
         // if we can find the player, and he's still not in punching range, we keep moving towards it, otherwise we're
         // either can't find the player or already in punching range so no need to move
-        return player && !playerInRange && !isHurt && !isDead;
+        return player && !playerInRange && !isHurt && !isDead && !IsPlayerDead();
     }
 
     private void MoveTowardPlayer()

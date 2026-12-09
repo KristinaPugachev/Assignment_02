@@ -6,6 +6,7 @@ public class GameUIManager : MonoBehaviour
     public TMP_Text endGameText;
     private string YouWonMessage = "You Won";
     private string YouLoseMessage = "You Lose";
+    private bool gameOver;
     
     private void Awake()
     {
@@ -20,23 +21,22 @@ public class GameUIManager : MonoBehaviour
     
     public void ShowYouWon()
     {
-        if (endGameText == null)
-        {
-            return;
-        }
-
-        endGameText.text = YouWonMessage;
-        endGameText.gameObject.SetActive(true);
+        ShowEndMessage(YouWonMessage);
     }
     
     public void ShowYouLose()
     {
-        if (endGameText == null)
+        ShowEndMessage(YouLoseMessage);
+    }
+    
+    private void ShowEndMessage(string message)
+    {
+        if (endGameText == null || gameOver)
         {
             return;
         }
-
-        endGameText.text = YouLoseMessage;
+        gameOver = true;
+        endGameText.text = message;
         endGameText.gameObject.SetActive(true);
     }
 }

@@ -20,6 +20,23 @@ public class Player : MonoBehaviour
     public int punchDamage = 50;
     private HealthScript healthScript;
     private bool hasDealtDamageThisPunch = false;
+
+    public float minWalkY;
+    public float maxWalkY;
+    
+    // keeps the player between the bottom of the screen and the base of the wall
+    private float KeepOnFloor(float y)
+    {
+        if (y < minWalkY)
+        {
+            return minWalkY;
+        }
+        if (y > maxWalkY)
+        {
+            return maxWalkY;
+        }
+        return y;
+    }
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
@@ -40,6 +57,12 @@ public class Player : MonoBehaviour
     void Update()
     {
         movement = Vector2.zero;
+        
+        // a dead player can't walk or punch
+        if (healthScript && healthScript.IsDead())
+        {
+            return;
+        }
 
         var dValue = Keyboard.current.dKey.value;
         var aValue = Keyboard.current.aKey.value;
@@ -79,7 +102,9 @@ public class Player : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rb.MovePosition(rb.position + Time.fixedDeltaTime * speed * movement);
+        Vector2 target = rb.position + Time.fixedDeltaTime * speed * movement;
+        target.y = KeepOnFloor(target.y);
+        rb.MovePosition(target);
     }
 
     public void TryHitEnemy(Collider2D other)
