@@ -8,12 +8,16 @@ public class EnemyController : MonoBehaviour
     public float moveSpeed = 2.0f;
     public Rigidbody2D player;
     public float attackCooldown = 2.0f;
+    public float blinkDuration = 1.0f;
+    public int blinkCount = 4;
     
     private static string HurtTrigger = "Hurt";
     private static string DieTrigger = "Die";
     private static string HurtStateName = "EnemyHurt";
     private static string AttackTrigger = "Attack";
+    private static string DieStateName = "EnemyDie";
 
+    private SpriteRenderer spriteRenderer;
     private HealthScript health;
     private int lastKnownHealth;
     private bool isHurt;
@@ -76,6 +80,22 @@ public class EnemyController : MonoBehaviour
         if (!health)
         {
             Debug.LogError("null health script");
+        }
+        
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        if (!spriteRenderer)
+        {
+            Debug.LogError("null sprite renderer");
+        }
+
+        if (blinkCount <= 0)
+        {
+            Debug.LogError("non positive blinkCount");
+        }
+
+        if (blinkDuration < 0)
+        {
+            Debug.LogError("negative blinkDuration");
         }
     }
 
@@ -146,6 +166,33 @@ public class EnemyController : MonoBehaviour
         isDead = true;
         StopAttacking();
         animator.SetTrigger(DieTrigger);
+        StartCoroutine(BlinkAndDisappear());
+    }
+    
+    // bonus blinking death animation
+    private IEnumerator BlinkAndDisappear()
+    {
+        // wait for the Die state
+        yield return null;
+        
+        // wait till death animation finishes
+        while (!UtilityFunctions.IsAnimationFinished(animator, DieStateName))
+        {
+            yield return null;
+        }
+        
+        // each blink will have 2 halves to give blinking effect
+        float halfBlink = blinkDuration / (blinkCount * 2);
+        for (int i = 0; i < blinkCount; i++)
+        {
+            spriteRenderer.enabled = false;
+            yield return new WaitForSeconds(halfBlink);
+            spriteRenderer.enabled = true;
+            yield return new WaitForSeconds(halfBlink);
+        }
+        
+        // destroy after blinking duration ends
+        Destroy(gameObject);
     }
 
     private void FixedUpdate()
