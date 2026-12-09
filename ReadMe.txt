@@ -43,4 +43,4 @@ Assets/DouglasAvila/                 - "Cobra Robot - Character Pack" from the U
 Work split
 ----------
 Kristina: player, health system, UI.
-Naji: enemy, combat rules, enemy types and spawner, bonus, integration.
+Naji: enemy, combat rules, bonus, integration.
